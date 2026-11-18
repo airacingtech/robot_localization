@@ -25,6 +25,7 @@ find_package(message_filters REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_eigen REQUIRED)
@@ -107,24 +108,23 @@ target_link_libraries(
   yaml-cpp::yaml-cpp
 )
 
-ament_target_dependencies(
+target_link_libraries(
   ${library_name}
-  angles
-  diagnostic_msgs
-  diagnostic_updater
-  geographic_msgs
-  geometry_msgs
-  message_filters
-  nav_msgs
-  rclcpp
-  sensor_msgs
-  std_msgs
-  std_srvs
-  tf2
-  tf2_eigen
-  tf2_geometry_msgs
-  tf2_ros
-  yaml_cpp_vendor
+  angles::angles
+  ${diagnostic_msgs_TARGETS}
+  diagnostic_updater::diagnostic_updater
+  ${geographic_msgs_TARGETS}
+  ${geometry_msgs_TARGETS}
+  message_filters::message_filters
+  ${nav_msgs_TARGETS}
+  rclcpp::rclcpp
+  ${sensor_msgs_TARGETS}
+  ${std_msgs_TARGETS}
+  ${std_srvs_TARGETS}
+  tf2::tf2
+  tf2_eigen::tf2_eigen
+  tf2_geometry_msgs::tf2_geometry_msgs
+  tf2_ros::tf2_ros
 )
 
 target_link_libraries(
@@ -132,9 +132,9 @@ target_link_libraries(
   ${library_name}
 )
 
-ament_target_dependencies(
+target_link_libraries(
   ekf_node
-  rclcpp
+  rclcpp::rclcpp
 )
 
 target_link_libraries(
@@ -142,9 +142,9 @@ target_link_libraries(
   ${library_name}
 )
 
-ament_target_dependencies(
+target_link_libraries(
   ukf_node
-  rclcpp
+  rclcpp::rclcpp
 )
 
 target_link_libraries(
@@ -152,9 +152,9 @@ target_link_libraries(
   ${library_name}
 )
 
-ament_target_dependencies(
+target_link_libraries(
   navsat_transform_node
-  rclcpp
+  rclcpp::rclcpp
 )
 
 target_link_libraries(
@@ -162,9 +162,9 @@ target_link_libraries(
   ${library_name}
 )
 
-ament_target_dependencies(
+target_link_libraries(
   robot_localization_listener_node
-  rclcpp
+  rclcpp::rclcpp
 )
 
 if(BUILD_TESTING)
