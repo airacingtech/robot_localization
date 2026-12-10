@@ -113,6 +113,39 @@ TEST(EkfTest, Measurements) {
   }
 }
 
+class PredictEkf : public Ekf
+{
+public:
+  using Ekf::transfer_function_jacobian_;
+};
+
+TEST(EkfTest, PredictRotatesBodyFrameVelocityWithYawRate) {
+  const double forward_speed_mps = 10.0;
+  const double yaw_rate_radps = 1.0;
+  const double dt_sec = 0.01;
+
+  PredictEkf filter;
+  Eigen::VectorXd state = Eigen::VectorXd::Zero(STATE_SIZE);
+  state[robot_localization::StateMemberVx] = forward_speed_mps;
+  state[robot_localization::StateMemberVyaw] = yaw_rate_radps;
+  filter.setState(state);
+
+  filter.predict(rclcpp::Time(0, 0, RCL_ROS_TIME), rclcpp::Duration::from_seconds(dt_sec));
+
+  EXPECT_NEAR(
+    filter.getState()[robot_localization::StateMemberVy],
+    -yaw_rate_radps * forward_speed_mps * dt_sec, 1e-12);
+  EXPECT_NEAR(filter.getState()[robot_localization::StateMemberVx], forward_speed_mps, 1e-12);
+  EXPECT_NEAR(
+    filter.transfer_function_jacobian_(
+      robot_localization::StateMemberVy, robot_localization::StateMemberVyaw),
+    -forward_speed_mps * dt_sec, 1e-12);
+  EXPECT_NEAR(
+    filter.transfer_function_jacobian_(
+      robot_localization::StateMemberVx, robot_localization::StateMemberVyaw),
+    0.0, 1e-12);
+}
+
 int main(int argc, char ** argv)
 {
   rclcpp::init(argc, argv);
