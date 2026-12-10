@@ -298,6 +298,9 @@ void Ekf::predict(
   transfer_function_(StateMemberVx, StateMemberAx) = delta_sec;
   transfer_function_(StateMemberVy, StateMemberAy) = delta_sec;
   transfer_function_(StateMemberVz, StateMemberAz) = delta_sec;
+  // Body-frame velocity rotates with the vehicle: v_dot = a_measured - w x v (planar)
+  transfer_function_(StateMemberVx, StateMemberVy) = yaw_vel * delta_sec;
+  transfer_function_(StateMemberVy, StateMemberVx) = -yaw_vel * delta_sec;
 
   // Prepare the transfer function Jacobian. This function is analytically
   // derived from the transfer function.
@@ -371,6 +374,8 @@ void Ekf::predict(
   // Much of the transfer function Jacobian is identical to the transfer
   // function
   transfer_function_jacobian_ = transfer_function_;
+  transfer_function_jacobian_(StateMemberVx, StateMemberVyaw) = y_vel * delta_sec;
+  transfer_function_jacobian_(StateMemberVy, StateMemberVyaw) = -x_vel * delta_sec;
   transfer_function_jacobian_(StateMemberX, StateMemberRoll) = dFx_dR;
   transfer_function_jacobian_(StateMemberX, StateMemberPitch) = dFx_dP;
   transfer_function_jacobian_(StateMemberX, StateMemberYaw) = dFx_dY;
